@@ -53,7 +53,7 @@ public class TxtFileRacaDao implements RacaDao {
       int posRegistro = INDICE_INICIO_REGISTROS + LINHAS_POR_REGISTRO * indRegistro;
       int id = Integer.parseInt(linhas.get(posRegistro));
       int idEspecie = Integer.parseInt(linhas.get(posRegistro + 1));
-      Especie especie = DaoFactory.getDefaultDaoFactory().getEspecieDao().buscar(new Especie(idEspecie));
+      Especie especie = DaoFactory.getDaoFactoryDeArquivoConfig().getEspecieDao().buscar(new Especie(idEspecie));
       String nome = linhas.get(posRegistro + 2);
       if (!pararEmId) {
         Raca pet = new Raca(id, especie, nome);

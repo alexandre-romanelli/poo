@@ -1,5 +1,5 @@
 [Número de registros]
-3
+5
 [Registros]
 1
 Cão
@@ -7,3 +7,7 @@ Cão
 Gato
 3
 Coelhão
+4
+Cavalo
+5
+Galinha

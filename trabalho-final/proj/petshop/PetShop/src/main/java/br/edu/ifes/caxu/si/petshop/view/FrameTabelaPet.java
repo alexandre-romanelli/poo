@@ -2,7 +2,7 @@ package br.edu.ifes.caxu.si.petshop.view;
 
 import br.edu.ifes.caxu.si.petshop.model.Pet;
 import br.edu.ifes.caxu.si.petshop.model.dao.DaoFactory;
-import br.edu.ifes.caxu.si.petshop.util.UtiIOperacaoFeita;
+import br.edu.ifes.caxu.si.petshop.util.UtilOperacaoFeita;
 import br.edu.ifes.caxu.si.petshop.util.UtilFrameCallback;
 import java.util.ArrayList;
 import javax.swing.JOptionPane;
@@ -18,7 +18,7 @@ public class FrameTabelaPet extends javax.swing.JFrame implements UtilFrameCallb
   private ArrayList<Pet> listaPet;
   private final PetTableModel tableModel;
   private Pet registroEmEdicao;
-  private final UtiIOperacaoFeita confirmado;
+  private final UtilOperacaoFeita confirmado;
 
   /**
    * Creates new form PetShopMainFrame
@@ -26,13 +26,13 @@ public class FrameTabelaPet extends javax.swing.JFrame implements UtilFrameCallb
   public FrameTabelaPet() {
     initComponents();
     this.setLocationRelativeTo(null);
-    listaPet = DaoFactory.getDefaultDaoFactory().getPetDao().getLista();
+    listaPet = DaoFactory.getDaoFactoryDeArquivoConfig().getPetDao().getLista();
     tableModel = new PetTableModel(listaPet);
     tablePet.setModel(tableModel);
     if (!listaPet.isEmpty()) {
       tablePet.setRowSelectionInterval(0, 0);
     }
-    confirmado = new UtiIOperacaoFeita();
+    confirmado = new UtilOperacaoFeita();
   }
 
   /**
@@ -176,7 +176,7 @@ public class FrameTabelaPet extends javax.swing.JFrame implements UtilFrameCallb
       if (JOptionPane.showConfirmDialog(this, "Confirma exclusão do registro selecionado?", "Exclusão", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
         int posAtual = tablePet.getSelectedRow();
         registroEmEdicao = listaPet.get(posAtual);
-        boolean resultado = DaoFactory.getDefaultDaoFactory().getPetDao().excluir(registroEmEdicao);
+        boolean resultado = DaoFactory.getDaoFactoryDeArquivoConfig().getPetDao().excluir(registroEmEdicao);
         JOptionPane.showMessageDialog(this,
                 (resultado ? "Registro foi excluído." : "Erro ao excluir registro."),
                 "Exclusão",
@@ -236,7 +236,7 @@ public class FrameTabelaPet extends javax.swing.JFrame implements UtilFrameCallb
     if (confirmado.getOperacaoFeita()) {
       // recarrega tabela
       listaPet.clear();
-      listaPet.addAll(DaoFactory.getDefaultDaoFactory().getPetDao().getLista());
+      listaPet.addAll(DaoFactory.getDaoFactoryDeArquivoConfig().getPetDao().getLista());
       tableModel.fireTableDataChanged();
     }
   }

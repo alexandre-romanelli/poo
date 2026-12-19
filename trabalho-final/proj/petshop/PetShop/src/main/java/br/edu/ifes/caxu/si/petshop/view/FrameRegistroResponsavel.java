@@ -2,7 +2,7 @@ package br.edu.ifes.caxu.si.petshop.view;
 
 import br.edu.ifes.caxu.si.petshop.model.Responsavel;
 import br.edu.ifes.caxu.si.petshop.model.dao.DaoFactory;
-import br.edu.ifes.caxu.si.petshop.util.UtiIOperacaoFeita;
+import br.edu.ifes.caxu.si.petshop.util.UtilOperacaoFeita;
 import br.edu.ifes.caxu.si.petshop.util.UtilFrameCallback;
 import javax.swing.JOptionPane;
 
@@ -13,10 +13,10 @@ import javax.swing.JOptionPane;
 public class FrameRegistroResponsavel extends javax.swing.JFrame implements JanelaRegistro {
 
   private final Responsavel registro;
-  private final UtiIOperacaoFeita confirmed;
+  private final UtilOperacaoFeita confirmed;
   private final UtilFrameCallback frameCallback;
 
-  public FrameRegistroResponsavel(Responsavel registro, UtiIOperacaoFeita confirmed, UtilFrameCallback frameCallback) {
+  public FrameRegistroResponsavel(Responsavel registro, UtilOperacaoFeita confirmed, UtilFrameCallback frameCallback) {
     initComponents();
     this.setLocationRelativeTo(null);
     this.registro = registro;
@@ -38,9 +38,9 @@ public class FrameRegistroResponsavel extends javax.swing.JFrame implements Jane
     registro.setEndereco(textFieldEndereco.getText());
     boolean resultado;
     if (registro.getId() == -1) {
-      resultado = DaoFactory.getDefaultDaoFactory().getResponsavelDao().inserir(registro);
+      resultado = DaoFactory.getDaoFactoryDeArquivoConfig().getResponsavelDao().inserir(registro);
     } else {
-      resultado = DaoFactory.getDefaultDaoFactory().getResponsavelDao().alterar(registro);
+      resultado = DaoFactory.getDaoFactoryDeArquivoConfig().getResponsavelDao().alterar(registro);
     }
     JOptionPane.showMessageDialog(this,
             (resultado ? "Registro foi salvo." : "Erro ao salvar registro."),

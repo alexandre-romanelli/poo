@@ -1,7 +1,8 @@
 package br.edu.ifes.caxu.si.petshop;
 
+import br.edu.ifes.caxu.si.petshop.model.Entidade;
+import br.edu.ifes.caxu.si.petshop.model.Especie;
 import br.edu.ifes.caxu.si.petshop.view.FrameTabelaPet;
-import br.edu.ifes.caxu.si.petshop.view.FrameTabelaResponsaveis;
 
 /**
  *
@@ -9,7 +10,14 @@ import br.edu.ifes.caxu.si.petshop.view.FrameTabelaResponsaveis;
  */
 public class PetShop {
 
+  public static void teste() {
+    Especie x = new Especie(1);
+    Entidade y = x;
+    Especie z = (Especie) y;
+  }
+
   public static void main(String[] args) {
+    teste();
     java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FrameTabelaPet.class.getName());
     try {
       for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {

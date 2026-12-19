@@ -2,7 +2,7 @@ package br.edu.ifes.caxu.si.petshop.view;
 
 import br.edu.ifes.caxu.si.petshop.model.Raca;
 import br.edu.ifes.caxu.si.petshop.model.dao.DaoFactory;
-import br.edu.ifes.caxu.si.petshop.util.UtiIOperacaoFeita;
+import br.edu.ifes.caxu.si.petshop.util.UtilOperacaoFeita;
 import br.edu.ifes.caxu.si.petshop.util.UtilFrameCallback;
 import java.util.ArrayList;
 import javax.swing.JOptionPane;
@@ -18,7 +18,7 @@ public class FrameTabelaRaca extends javax.swing.JFrame implements UtilFrameCall
   private final RacaTableModel tableModel;
   private final ArrayList<Raca> listaRaca;
   private Raca registroEmEdicao;
-  private final UtiIOperacaoFeita confirmado;
+  private final UtilOperacaoFeita confirmado;
 
   /**
    * Creates new form FrameTabelaRaca
@@ -26,13 +26,13 @@ public class FrameTabelaRaca extends javax.swing.JFrame implements UtilFrameCall
   public FrameTabelaRaca() {
     initComponents();
     this.setLocationRelativeTo(null);
-    listaRaca = DaoFactory.getDefaultDaoFactory().getRacaDao().getLista();
+    listaRaca = DaoFactory.getDaoFactoryDeArquivoConfig().getRacaDao().getLista();
     tableModel = new RacaTableModel(listaRaca);
     tableRaca.setModel(tableModel);
     if (!listaRaca.isEmpty()) {
       tableRaca.setRowSelectionInterval(0, 0);
     }
-    confirmado = new UtiIOperacaoFeita();
+    confirmado = new UtilOperacaoFeita();
   }
 
   /**
@@ -137,7 +137,7 @@ public class FrameTabelaRaca extends javax.swing.JFrame implements UtilFrameCall
               "Aviso de exclusão", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
         int posAtual = tableRaca.getSelectedRow();
         registroEmEdicao = listaRaca.get(posAtual);
-        boolean resultado = DaoFactory.getDefaultDaoFactory().getRacaDao().excluir(registroEmEdicao);
+        boolean resultado = DaoFactory.getDaoFactoryDeArquivoConfig().getRacaDao().excluir(registroEmEdicao);
         JOptionPane.showMessageDialog(this,
                 (resultado ? "Registro foi excluído." : "Erro ao salvar registro."),
                 "Exclusão",
@@ -193,7 +193,7 @@ public class FrameTabelaRaca extends javax.swing.JFrame implements UtilFrameCall
     if (confirmado.getOperacaoFeita()) {
       // recarrega tabela
       listaRaca.clear();
-      listaRaca.addAll(DaoFactory.getDefaultDaoFactory().getRacaDao().getLista());
+      listaRaca.addAll(DaoFactory.getDaoFactoryDeArquivoConfig().getRacaDao().getLista());
       tableModel.fireTableDataChanged();
     }
   }

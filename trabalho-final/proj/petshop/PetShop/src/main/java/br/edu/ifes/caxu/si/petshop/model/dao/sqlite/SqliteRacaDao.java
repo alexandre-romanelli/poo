@@ -55,7 +55,7 @@ public class SqliteRacaDao implements RacaDao {
         String nomeRaca = rs.getString(2);
         int idEspecie = rs.getInt(3);
         String nomeEspecie = rs.getString(4);
-        Especie especie = DaoFactory.getDefaultDaoFactory().getEspecieDao().buscar(new Especie(idEspecie, nomeEspecie));
+        Especie especie = DaoFactory.getDaoFactoryDeArquivoConfig().getEspecieDao().buscar(new Especie(idEspecie, nomeEspecie));
         lista.add(new Raca(idRaca, especie, nomeRaca));
       }
     } catch (SQLException ex) {

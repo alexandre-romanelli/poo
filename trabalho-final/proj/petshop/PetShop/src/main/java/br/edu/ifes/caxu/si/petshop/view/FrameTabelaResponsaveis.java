@@ -2,7 +2,7 @@ package br.edu.ifes.caxu.si.petshop.view;
 
 import br.edu.ifes.caxu.si.petshop.model.Responsavel;
 import br.edu.ifes.caxu.si.petshop.model.dao.DaoFactory;
-import br.edu.ifes.caxu.si.petshop.util.UtiIOperacaoFeita;
+import br.edu.ifes.caxu.si.petshop.util.UtilOperacaoFeita;
 import br.edu.ifes.caxu.si.petshop.util.UtilFrameCallback;
 import java.util.ArrayList;
 import javax.swing.JOptionPane;
@@ -18,7 +18,7 @@ public class FrameTabelaResponsaveis extends javax.swing.JFrame implements UtilF
   private final ArrayList<Responsavel> listaResponsavel;
   private final ResponsavelTableModel tableModel;
   private Responsavel registroEmEdicao;
-  private final UtiIOperacaoFeita confirmado;
+  private final UtilOperacaoFeita confirmado;
 
   /**
    * Creates new form FrameTabelaResponsaveis
@@ -26,10 +26,13 @@ public class FrameTabelaResponsaveis extends javax.swing.JFrame implements UtilF
   public FrameTabelaResponsaveis() {
     initComponents();
     this.setLocationRelativeTo(null);
-    listaResponsavel = DaoFactory.getDefaultDaoFactory().getResponsavelDao().getLista();
+    listaResponsavel = DaoFactory.getDaoFactoryDeArquivoConfig().getResponsavelDao().getLista();
     tableModel = new ResponsavelTableModel(listaResponsavel);
     tableResponsavel.setModel(tableModel);
-    confirmado = new UtiIOperacaoFeita();
+    if (!listaResponsavel.isEmpty()) {
+      tableResponsavel.setRowSelectionInterval(0, 0);
+    }
+    confirmado = new UtilOperacaoFeita();
   }
 
   /**
@@ -133,7 +136,7 @@ public class FrameTabelaResponsaveis extends javax.swing.JFrame implements UtilF
     private void buttonExcluirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonExcluirActionPerformed
       int posAtual = tableResponsavel.getSelectedRow();
       registroEmEdicao = listaResponsavel.get(posAtual);
-      boolean resultado = DaoFactory.getDefaultDaoFactory().getResponsavelDao().excluir(registroEmEdicao);
+      boolean resultado = DaoFactory.getDaoFactoryDeArquivoConfig().getResponsavelDao().excluir(registroEmEdicao);
       JOptionPane.showMessageDialog(this,
               (resultado ? "Registro foi excluído." : "Erro ao salvar registro."),
               "Exclusão",
@@ -188,7 +191,7 @@ public class FrameTabelaResponsaveis extends javax.swing.JFrame implements UtilF
     if (confirmado.getOperacaoFeita()) {
       // recarrega tabela
       listaResponsavel.clear();
-      listaResponsavel.addAll(DaoFactory.getDefaultDaoFactory().getResponsavelDao().getLista());
+      listaResponsavel.addAll(DaoFactory.getDaoFactoryDeArquivoConfig().getResponsavelDao().getLista());
       tableModel.fireTableDataChanged();
     }
   }

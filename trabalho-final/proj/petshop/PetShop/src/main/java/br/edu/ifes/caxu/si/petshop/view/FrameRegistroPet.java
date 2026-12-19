@@ -5,7 +5,7 @@ import br.edu.ifes.caxu.si.petshop.model.Pet;
 import br.edu.ifes.caxu.si.petshop.model.Raca;
 import br.edu.ifes.caxu.si.petshop.model.Responsavel;
 import br.edu.ifes.caxu.si.petshop.model.dao.DaoFactory;
-import br.edu.ifes.caxu.si.petshop.util.UtiIOperacaoFeita;
+import br.edu.ifes.caxu.si.petshop.util.UtilOperacaoFeita;
 import br.edu.ifes.caxu.si.petshop.util.UtilFrameCallback;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -17,16 +17,32 @@ import javax.swing.JOptionPane;
  *
  * @author alexr
  */
-public class FrameRegistroPet extends javax.swing.JFrame implements JanelaRegistro {
-  
+public class FrameRegistroPet extends javax.swing.JFrame implements JanelaRegistro, UtilFrameCallback {
+
+  enum OpcaoOperacao {
+    CADASTRO_RESPONSAVEL,
+    CADASTRO_ESPECIE,
+    CADASTRO_RACA,
+    SEM_OPERACAO
+  }
+
   private ArrayList<Responsavel> listaResponsavel;
   private ArrayList<Especie> listaEspecie;
   private ArrayList<Raca> listaRaca;
   private final Pet registro;
-  private final UtiIOperacaoFeita confirmed;
+  private final UtilOperacaoFeita confirmed;
   private final UtilFrameCallback frameCallback;
 
-  public FrameRegistroPet(Pet registro, UtiIOperacaoFeita confirmed, UtilFrameCallback frameCallback) {
+  private Especie registroDeEspecieEmEdicao;
+  private UtilOperacaoFeita cadEspecieConfirmado;
+  private Raca registroDeRacaEmEdicao;
+  private UtilOperacaoFeita cadRacaConfirmado;
+  private Responsavel registroDeResponsavelEmEdicao;
+  private UtilOperacaoFeita cadResponsavelConfirmado;
+  
+  private OpcaoOperacao opcaoOperacao;
+
+  public FrameRegistroPet(Pet registro, UtilOperacaoFeita confirmed, UtilFrameCallback frameCallback) {
     initComponents();
     this.setLocationRelativeTo(null);
     this.registro = registro;
@@ -37,10 +53,14 @@ public class FrameRegistroPet extends javax.swing.JFrame implements JanelaRegist
     carregarComboBoxEspecie();
     carregarComboBoxRaca();
     mostrarRegistro();
+    cadEspecieConfirmado = new UtilOperacaoFeita();
+    cadRacaConfirmado = new UtilOperacaoFeita();
+    cadResponsavelConfirmado = new UtilOperacaoFeita();
+    opcaoOperacao = OpcaoOperacao.SEM_OPERACAO;
   }
-  
+
   private void carregarComboBoxResponsavel() {
-    listaResponsavel = DaoFactory.getDefaultDaoFactory().getResponsavelDao().getLista();
+    listaResponsavel = DaoFactory.getDaoFactoryDeArquivoConfig().getResponsavelDao().getLista();
     comboBoxResponsavel.removeAllItems();
     for (Responsavel item : listaResponsavel) {
       comboBoxResponsavel.addItem(item.getNome());
@@ -49,9 +69,9 @@ public class FrameRegistroPet extends javax.swing.JFrame implements JanelaRegist
       comboBoxResponsavel.setSelectedItem(listaResponsavel.get(0).getNome());
     }
   }
-  
+
   private void carregarComboBoxEspecie() {
-    listaEspecie = DaoFactory.getDefaultDaoFactory().getEspecieDao().getLista();
+    listaEspecie = DaoFactory.getDaoFactoryDeArquivoConfig().getEspecieDao().getLista();
     comboBoxEspecie.removeAllItems();
     for (Especie item : listaEspecie) {
       comboBoxEspecie.addItem(item.getNome());
@@ -60,11 +80,11 @@ public class FrameRegistroPet extends javax.swing.JFrame implements JanelaRegist
       comboBoxEspecie.setSelectedIndex(0);
     }
   }
-  
+
   private void carregarComboBoxRaca() {
     comboBoxRaca.removeAllItems();
     if (comboBoxEspecie.getSelectedIndex() != -1) {
-      ArrayList<Raca> tempListaRaca = DaoFactory.getDefaultDaoFactory().getRacaDao().getLista();
+      ArrayList<Raca> tempListaRaca = DaoFactory.getDaoFactoryDeArquivoConfig().getRacaDao().getLista();
       listaRaca.clear();
       int idEspecieSelecionada = listaEspecie.get(comboBoxEspecie.getSelectedIndex()).getId();
       for (Raca r : tempListaRaca) {
@@ -77,7 +97,7 @@ public class FrameRegistroPet extends javax.swing.JFrame implements JanelaRegist
       listaRaca.clear();
     }
   }
-  
+
   private void mostrarRegistro() {
     if (registro.getId() >= 0) {
       comboBoxResponsavel.setSelectedItem(registro.getResponsavel().getNome());
@@ -98,7 +118,7 @@ public class FrameRegistroPet extends javax.swing.JFrame implements JanelaRegist
       textFieldDataNascimento.setText("");
     }
   }
-  
+
   /**
    * This method is called from within the constructor to initialize the form.
    * WARNING: Do NOT modify this code. The content of this method is always
@@ -124,6 +144,9 @@ public class FrameRegistroPet extends javax.swing.JFrame implements JanelaRegist
     textFieldDataNascimento = new javax.swing.JTextField();
     jLabel6 = new javax.swing.JLabel();
     comboBoxEspecie = new javax.swing.JComboBox<>();
+    buttonNovoResponsavel = new javax.swing.JButton();
+    buttonNovaEspecie = new javax.swing.JButton();
+    buttonNovaRaca = new javax.swing.JButton();
 
     setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
     setTitle("Registro de Pet");
@@ -141,7 +164,7 @@ public class FrameRegistroPet extends javax.swing.JFrame implements JanelaRegist
     buttonCancelar.setPreferredSize(new java.awt.Dimension(118, 25));
     buttonCancelar.addActionListener(this::buttonCancelarActionPerformed);
 
-    buttonSalvar.setBackground(new java.awt.Color(0, 122, 255));
+    buttonSalvar.setBackground(new java.awt.Color(62, 95, 225));
     buttonSalvar.setText("Salvar registro");
     buttonSalvar.addActionListener(this::buttonSalvarActionPerformed);
 
@@ -170,6 +193,15 @@ public class FrameRegistroPet extends javax.swing.JFrame implements JanelaRegist
     comboBoxEspecie.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
     comboBoxEspecie.addActionListener(this::comboBoxEspecieActionPerformed);
 
+    buttonNovoResponsavel.setText("Novo");
+    buttonNovoResponsavel.addActionListener(this::buttonNovoResponsavelActionPerformed);
+
+    buttonNovaEspecie.setText("Nova");
+    buttonNovaEspecie.addActionListener(this::buttonNovaEspecieActionPerformed);
+
+    buttonNovaRaca.setText("Nova");
+    buttonNovaRaca.addActionListener(this::buttonNovaRacaActionPerformed);
+
     javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
     getContentPane().setLayout(layout);
     layout.setHorizontalGroup(
@@ -179,31 +211,38 @@ public class FrameRegistroPet extends javax.swing.JFrame implements JanelaRegist
         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
           .addGroup(layout.createSequentialGroup()
             .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-              .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
               .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
-              .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 70, javax.swing.GroupLayout.PREFERRED_SIZE)
-              .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 54, javax.swing.GroupLayout.PREFERRED_SIZE)
-              .addComponent(jLabel5, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-            .addGap(12, 12, 12))
-          .addGroup(layout.createSequentialGroup()
-            .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
-            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+              .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+              .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 64, javax.swing.GroupLayout.PREFERRED_SIZE)
+              .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                .addComponent(jLabel2, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jLabel3, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 54, Short.MAX_VALUE)))
+            .addGap(0, 0, Short.MAX_VALUE))
+          .addComponent(jLabel5, javax.swing.GroupLayout.DEFAULT_SIZE, 136, Short.MAX_VALUE))
+        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-          .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-            .addComponent(comboBoxRaca, javax.swing.GroupLayout.PREFERRED_SIZE, 171, javax.swing.GroupLayout.PREFERRED_SIZE)
-            .addGroup(layout.createSequentialGroup()
-              .addComponent(radioButtonGeneroMacho, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
-              .addGap(18, 18, 18)
-              .addComponent(radioButtonGeneroFemea, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE))
-            .addComponent(textFieldNome)
-            .addComponent(comboBoxResponsavel, javax.swing.GroupLayout.PREFERRED_SIZE, 284, javax.swing.GroupLayout.PREFERRED_SIZE)
-            .addGroup(layout.createSequentialGroup()
-              .addComponent(buttonSalvar)
-              .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-              .addComponent(buttonCancelar, javax.swing.GroupLayout.PREFERRED_SIZE, 142, javax.swing.GroupLayout.PREFERRED_SIZE))
-            .addComponent(textFieldDataNascimento, javax.swing.GroupLayout.PREFERRED_SIZE, 107, javax.swing.GroupLayout.PREFERRED_SIZE))
-          .addComponent(comboBoxEspecie, javax.swing.GroupLayout.PREFERRED_SIZE, 171, javax.swing.GroupLayout.PREFERRED_SIZE))
-        .addGap(26, 26, 26))
+          .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+              .addComponent(buttonNovaRaca, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 1, Short.MAX_VALUE)
+              .addComponent(buttonNovaEspecie, javax.swing.GroupLayout.PREFERRED_SIZE, 66, javax.swing.GroupLayout.PREFERRED_SIZE))
+            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+              .addComponent(comboBoxResponsavel, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+              .addGroup(layout.createSequentialGroup()
+                .addComponent(radioButtonGeneroMacho, javax.swing.GroupLayout.PREFERRED_SIZE, 70, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(radioButtonGeneroFemea, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE))
+              .addComponent(textFieldNome, javax.swing.GroupLayout.PREFERRED_SIZE, 284, javax.swing.GroupLayout.PREFERRED_SIZE)
+              .addGroup(layout.createSequentialGroup()
+                .addComponent(buttonSalvar)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(buttonCancelar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+              .addComponent(textFieldDataNascimento, javax.swing.GroupLayout.PREFERRED_SIZE, 107, javax.swing.GroupLayout.PREFERRED_SIZE)))
+          .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+            .addComponent(comboBoxEspecie, javax.swing.GroupLayout.Alignment.LEADING, 0, 210, Short.MAX_VALUE)
+            .addComponent(comboBoxRaca, javax.swing.GroupLayout.Alignment.LEADING, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+        .addComponent(buttonNovoResponsavel, javax.swing.GroupLayout.PREFERRED_SIZE, 64, javax.swing.GroupLayout.PREFERRED_SIZE)
+        .addGap(18, 18, 18))
     );
     layout.setVerticalGroup(
       layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -211,7 +250,8 @@ public class FrameRegistroPet extends javax.swing.JFrame implements JanelaRegist
         .addGap(20, 20, 20)
         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
           .addComponent(jLabel1)
-          .addComponent(comboBoxResponsavel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+          .addComponent(comboBoxResponsavel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+          .addComponent(buttonNovoResponsavel))
         .addGap(18, 18, 18)
         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
           .addComponent(jLabel2)
@@ -224,11 +264,13 @@ public class FrameRegistroPet extends javax.swing.JFrame implements JanelaRegist
         .addGap(18, 18, 18)
         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
           .addComponent(jLabel6)
-          .addComponent(comboBoxEspecie, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+          .addComponent(comboBoxEspecie, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+          .addComponent(buttonNovaEspecie))
         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 20, Short.MAX_VALUE)
         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
           .addComponent(jLabel4)
-          .addComponent(comboBoxRaca, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+          .addComponent(comboBoxRaca, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+          .addComponent(buttonNovaRaca))
         .addGap(18, 18, 18)
         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
           .addComponent(jLabel5)
@@ -250,7 +292,9 @@ public class FrameRegistroPet extends javax.swing.JFrame implements JanelaRegist
 
   private void buttonSalvarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonSalvarActionPerformed
     salvarEdicao();
-    this.dispose();
+    if (confirmed.getOperacaoFeita()) {
+      this.dispose();
+    }
   }//GEN-LAST:event_buttonSalvarActionPerformed
 
   private void formWindowClosed(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowClosed
@@ -261,9 +305,36 @@ public class FrameRegistroPet extends javax.swing.JFrame implements JanelaRegist
     carregarComboBoxRaca();
   }//GEN-LAST:event_comboBoxEspecieActionPerformed
 
+  private void buttonNovoResponsavelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonNovoResponsavelActionPerformed
+    opcaoOperacao = OpcaoOperacao.CADASTRO_RESPONSAVEL;
+    registroDeResponsavelEmEdicao = new Responsavel(-1);
+    FrameRegistroResponsavel frameRegistroResponsavel = new FrameRegistroResponsavel(
+            registroDeResponsavelEmEdicao, cadResponsavelConfirmado, this);
+    frameRegistroResponsavel.setVisible(true);
+  }//GEN-LAST:event_buttonNovoResponsavelActionPerformed
+
+  private void buttonNovaEspecieActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonNovaEspecieActionPerformed
+    opcaoOperacao = OpcaoOperacao.CADASTRO_ESPECIE;
+    registroDeEspecieEmEdicao = new Especie(-1);
+    FrameRegistroEspecie frameRegistroEspecie = new FrameRegistroEspecie(
+            registroDeEspecieEmEdicao, cadEspecieConfirmado, this);
+    frameRegistroEspecie.setVisible(true);
+  }//GEN-LAST:event_buttonNovaEspecieActionPerformed
+
+  private void buttonNovaRacaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonNovaRacaActionPerformed
+    opcaoOperacao = OpcaoOperacao.CADASTRO_RACA;
+    registroDeRacaEmEdicao = new Raca(-1);
+    FrameRegistroRaca frameRegistroRaca = new FrameRegistroRaca(
+            registroDeRacaEmEdicao, cadRacaConfirmado, this);
+    frameRegistroRaca.setVisible(true);
+  }//GEN-LAST:event_buttonNovaRacaActionPerformed
+
   // Variables declaration - do not modify//GEN-BEGIN:variables
   private javax.swing.JButton buttonCancelar;
   private javax.swing.ButtonGroup buttonGroupGenero;
+  private javax.swing.JButton buttonNovaEspecie;
+  private javax.swing.JButton buttonNovaRaca;
+  private javax.swing.JButton buttonNovoResponsavel;
   private javax.swing.JButton buttonSalvar;
   private javax.swing.JComboBox<String> comboBoxEspecie;
   private javax.swing.JComboBox<String> comboBoxRaca;
@@ -286,21 +357,21 @@ public class FrameRegistroPet extends javax.swing.JFrame implements JanelaRegist
     registro.setNome(textFieldNome.getText());
     registro.setGenero(radioButtonGeneroMacho.isSelected() ? 'M' : 'F');
     registro.setEspecie(listaEspecie.get(comboBoxEspecie.getSelectedIndex()));
-    registro.setRaca(listaRaca.get(comboBoxRaca.getSelectedIndex()));
+    registro.setRaca(comboBoxRaca.getSelectedIndex() >= 0 ? listaRaca.get(comboBoxRaca.getSelectedIndex()) : null);
     SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd");
     try {
       Date dataNascimento = df.parse(textFieldDataNascimento.getText());
       registro.setNascimento(dataNascimento);
     } catch (ParseException ex) {
-      JOptionPane.showMessageDialog(this, "Data de nascimento inválida. O formato válido é aaaa-mm-dd.", 
-                                    "Erro", JOptionPane.ERROR_MESSAGE);
+      JOptionPane.showMessageDialog(this, "Data de nascimento inválida. O formato válido é aaaa-mm-dd.",
+              "Erro", JOptionPane.ERROR_MESSAGE);
       return;
     }
     boolean resultado;
     if (registro.getId() == -1) {
-      resultado = DaoFactory.getDefaultDaoFactory().getPetDao().inserir(registro);
+      resultado = DaoFactory.getDaoFactoryDeArquivoConfig().getPetDao().inserir(registro);
     } else {
-      resultado = DaoFactory.getDefaultDaoFactory().getPetDao().alterar(registro);
+      resultado = DaoFactory.getDaoFactoryDeArquivoConfig().getPetDao().alterar(registro);
     }
     JOptionPane.showMessageDialog(this,
             (resultado ? "Registro foi salvo." : "Erro ao salvar registro."),
@@ -313,6 +384,29 @@ public class FrameRegistroPet extends javax.swing.JFrame implements JanelaRegist
   public void cancelarEdicao() {
     confirmed.setValue(false);
     this.setVisible(false);
+  }
+
+  @Override
+  public void runCallback() {
+    switch (opcaoOperacao) {
+      case OpcaoOperacao.CADASTRO_RESPONSAVEL:
+        if (cadResponsavelConfirmado.getOperacaoFeita()) {
+          carregarComboBoxResponsavel();
+        }
+        break;
+      case OpcaoOperacao.CADASTRO_ESPECIE:
+        if (cadEspecieConfirmado.getOperacaoFeita()) {
+          carregarComboBoxEspecie();
+        }
+        break;
+      case OpcaoOperacao.CADASTRO_RACA:
+        if (cadRacaConfirmado.getOperacaoFeita()) {
+          carregarComboBoxRaca();
+        }
+        break;
+      default:
+        break;
+    }
   }
 
 }

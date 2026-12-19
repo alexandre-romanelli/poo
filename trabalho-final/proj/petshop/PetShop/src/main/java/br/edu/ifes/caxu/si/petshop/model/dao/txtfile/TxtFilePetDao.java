@@ -71,9 +71,9 @@ public class TxtFilePetDao implements PetDao {
         JOptionPane.showMessageDialog(null, "Data inválida no arquivo.", "Erro", JOptionPane.ERROR_MESSAGE);
         return;
       }
-      Responsavel responsavel = DaoFactory.getDefaultDaoFactory().getResponsavelDao().buscar(new Responsavel(idResponsavel));
-      Especie especie = DaoFactory.getDefaultDaoFactory().getEspecieDao().buscar(new Especie(idEspecie));
-      Raca raca = DaoFactory.getDefaultDaoFactory().getRacaDao().buscar(new Raca(idRaca));
+      Responsavel responsavel = DaoFactory.getDaoFactoryDeArquivoConfig().getResponsavelDao().buscar(new Responsavel(idResponsavel));
+      Especie especie = DaoFactory.getDaoFactoryDeArquivoConfig().getEspecieDao().buscar(new Especie(idEspecie));
+      Raca raca = DaoFactory.getDaoFactoryDeArquivoConfig().getRacaDao().buscar(new Raca(idRaca));
       if (!pararEmId) {
         Pet pet = new Pet(id, responsavel, nome, genero, especie, raca, dataNascimento);
         listaPet.add(pet);

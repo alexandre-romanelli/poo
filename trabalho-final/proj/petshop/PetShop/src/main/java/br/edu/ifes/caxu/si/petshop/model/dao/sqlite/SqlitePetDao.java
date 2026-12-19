@@ -41,9 +41,9 @@ public class SqlitePetDao implements PetDao {
           = "update pet "
           + "set responsavel = ?,"
           + "    nome = ?,"
-          + "    genero = ?"
-          + "    especie = ?"
-          + "    raca = ?"
+          + "    genero = ?,"
+          + "    especie = ?,"
+          + "    raca = ?,"
           + "    nascimento = ? "
           + "where pet_id = ?";
   
@@ -61,14 +61,14 @@ public class SqlitePetDao implements PetDao {
       while (rs.next()) {
         id = rs.getInt(1);
         int idResponsavel = rs.getInt(2);
-        Responsavel resp = DaoFactory.getDefaultDaoFactory()
+        Responsavel resp = DaoFactory.getDaoFactoryDeArquivoConfig()
                 .getResponsavelDao().buscar(new Responsavel(idResponsavel));
         String nome = rs.getString(3);
         char genero = rs.getString(4).charAt(0);
         int idEspecie = rs.getInt(5);
-        Especie esp = DaoFactory.getDefaultDaoFactory().getEspecieDao().buscar(new Especie(idEspecie));
+        Especie esp = DaoFactory.getDaoFactoryDeArquivoConfig().getEspecieDao().buscar(new Especie(idEspecie));
         int idRaca = rs.getInt(6);
-        Raca raca = DaoFactory.getDefaultDaoFactory().getRacaDao().buscar(new Raca(idRaca));
+        Raca raca = DaoFactory.getDaoFactoryDeArquivoConfig().getRacaDao().buscar(new Raca(idRaca));
         String strNascimento = rs.getString(7);
         SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd");
         Date nascimento = df.parse(strNascimento);
@@ -99,14 +99,14 @@ public class SqlitePetDao implements PetDao {
       ResultSet rs = ps.executeQuery();
       if (rs.next()) {
         int idResponsavel = rs.getInt(1);
-        Responsavel resp = DaoFactory.getDefaultDaoFactory()
+        Responsavel resp = DaoFactory.getDaoFactoryDeArquivoConfig()
                 .getResponsavelDao().buscar(new Responsavel(idResponsavel));
         String nome = rs.getString(2);
         char genero = rs.getString(3).charAt(0);
         int idEspecie = rs.getInt(4);
-        Especie esp = DaoFactory.getDefaultDaoFactory().getEspecieDao().buscar(new Especie(idEspecie));
+        Especie esp = DaoFactory.getDaoFactoryDeArquivoConfig().getEspecieDao().buscar(new Especie(idEspecie));
         int idRaca = rs.getInt(5);
-        Raca raca = DaoFactory.getDefaultDaoFactory().getRacaDao().buscar(new Raca(idRaca));
+        Raca raca = DaoFactory.getDaoFactoryDeArquivoConfig().getRacaDao().buscar(new Raca(idRaca));
         String strNascimento = rs.getString(6);
         SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd");
         Date nascimento = df.parse(strNascimento);
@@ -156,13 +156,14 @@ public class SqlitePetDao implements PetDao {
     try {
       Connection conn = SqliteDaoFactory.getConnection();
       PreparedStatement ps = conn.prepareStatement(SCRIPT_ALTERAR);
-      ps.setString(1, pet.getNome());
-      ps.setString(2, String.valueOf(pet.getGenero()));
-      ps.setInt(3, pet.getEspecie().getId());
-      ps.setInt(4, pet.getRaca().getId());
+      ps.setInt(1, pet.getResponsavel().getId());
+      ps.setString(2, pet.getNome());
+      ps.setString(3, String.valueOf(pet.getGenero()));
+      ps.setInt(4, pet.getEspecie().getId());
+      ps.setInt(5, pet.getRaca().getId());
       SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd");
-      ps.setString(5, df.format(pet.getNascimento()));
-      ps.setInt(6, pet.getResponsavel().getId());
+      ps.setString(6, df.format(pet.getNascimento()));
+      ps.setInt(7, pet.getId());
       int resultado = ps.executeUpdate();
       return resultado == 1;
     } catch (SQLException ex) {

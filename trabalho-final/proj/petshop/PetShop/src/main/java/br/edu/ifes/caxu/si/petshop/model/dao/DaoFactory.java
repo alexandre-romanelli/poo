@@ -2,13 +2,8 @@ package br.edu.ifes.caxu.si.petshop.model.dao;
 
 import br.edu.ifes.caxu.si.petshop.model.dao.sqlite.SqliteDaoFactory;
 import br.edu.ifes.caxu.si.petshop.model.dao.txtfile.TxtFileDaoFactory;
-import java.io.BufferedReader;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.StringReader;
-import java.nio.charset.StandardCharsets;
 import java.util.Scanner;
 import javax.swing.JOptionPane;
 
@@ -33,7 +28,7 @@ public abstract class DaoFactory {
     };
   }
 
-  public static DaoFactory getDefaultDaoFactory() {
+  public static DaoFactory getDaoFactoryDeArquivoConfig() {
     try {
       FileInputStream file = new FileInputStream("conf/configuracao.txt");
       Scanner scanner = new Scanner(file);

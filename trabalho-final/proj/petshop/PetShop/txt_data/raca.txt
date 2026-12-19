@@ -1,5 +1,5 @@
 [Número de registros]
-5
+8
 [Registros]
 1
 1
@@ -16,3 +16,12 @@ Siamês
 5
 3
 Albino
+6
+1
+Basset hound
+7
+4
+Manga larga marchador
+8
+5
+Preta

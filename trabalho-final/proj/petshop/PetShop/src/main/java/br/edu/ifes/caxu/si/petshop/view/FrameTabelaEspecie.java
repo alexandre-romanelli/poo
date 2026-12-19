@@ -2,7 +2,7 @@ package br.edu.ifes.caxu.si.petshop.view;
 
 import br.edu.ifes.caxu.si.petshop.model.Especie;
 import br.edu.ifes.caxu.si.petshop.model.dao.DaoFactory;
-import br.edu.ifes.caxu.si.petshop.util.UtiIOperacaoFeita;
+import br.edu.ifes.caxu.si.petshop.util.UtilOperacaoFeita;
 import br.edu.ifes.caxu.si.petshop.util.UtilFrameCallback;
 import java.util.ArrayList;
 import javax.swing.JOptionPane;
@@ -18,7 +18,7 @@ public class FrameTabelaEspecie extends javax.swing.JFrame implements UtilFrameC
   private final EspecieTableModel tableModel;
   private final ArrayList<Especie> listaEspecie;
   private Especie registroEmEdicao;
-  private final UtiIOperacaoFeita confirmado;
+  private final UtilOperacaoFeita confirmado;
 
   /**
    * Creates new form FrameTabelaEspecie
@@ -26,13 +26,13 @@ public class FrameTabelaEspecie extends javax.swing.JFrame implements UtilFrameC
   public FrameTabelaEspecie() {
     initComponents();
     this.setLocationRelativeTo(null);
-    listaEspecie = DaoFactory.getDefaultDaoFactory().getEspecieDao().getLista();
+    listaEspecie = DaoFactory.getDaoFactoryDeArquivoConfig().getEspecieDao().getLista();
     tableModel = new EspecieTableModel(listaEspecie);
     tableEspecie.setModel(tableModel);
     if (!listaEspecie.isEmpty()) {
       tableEspecie.setRowSelectionInterval(0, 0);
     }
-    confirmado = new UtiIOperacaoFeita();
+    confirmado = new UtilOperacaoFeita();
   }
 
   /**
@@ -135,7 +135,7 @@ public class FrameTabelaEspecie extends javax.swing.JFrame implements UtilFrameC
     private void buttonExcluirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonExcluirActionPerformed
       int posAtual = tableEspecie.getSelectedRow();
       registroEmEdicao = listaEspecie.get(posAtual);
-      boolean resultado = DaoFactory.getDefaultDaoFactory().getEspecieDao().excluir(registroEmEdicao);
+      boolean resultado = DaoFactory.getDaoFactoryDeArquivoConfig().getEspecieDao().excluir(registroEmEdicao);
       JOptionPane.showMessageDialog(this,
               (resultado ? "Registro foi excluído." : "Erro ao excluir registro."),
               "Exclusão",
@@ -190,7 +190,7 @@ public class FrameTabelaEspecie extends javax.swing.JFrame implements UtilFrameC
     if (confirmado.getOperacaoFeita()) {
       // recarrega tabela
       listaEspecie.clear();
-      listaEspecie.addAll(DaoFactory.getDefaultDaoFactory().getEspecieDao().getLista());
+      listaEspecie.addAll(DaoFactory.getDaoFactoryDeArquivoConfig().getEspecieDao().getLista());
       tableModel.fireTableDataChanged();
     }
   }
